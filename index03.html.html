@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz Game Application</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    /* Background and theme */
+    body {
+      background: linear-gradient(135deg, #232526, #00bcd4 80%);
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Montserrat', Arial, sans-serif;
+      color: #fafafa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    h1 {
+      margin-top: 32px;
+      letter-spacing: 2px;
+      color: #00ffde;
+      text-shadow: 2px 4px #2227;
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin-bottom: 11px;
+    }
+    .container {
+      background: #263238e6;
+      padding: 32px 18px 26px 18px;
+      border-radius: 1.5em;
+      box-shadow: 0 7px 32px #000a;
+      margin-bottom: 40px;
+      margin-top: 10px;
+      width: 96vw;
+      max-width: 420px;
+      animation: popin 0.5s;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    @keyframes popin {
+      from { transform: scale(0.87); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .question-box {
+      margin-bottom: 19px;
+      padding-bottom: 14px;
+      border-bottom: 1.5px dashed #00ffde77;
+      font-size: 1.22rem;
+      color: #ffeb3b;
+      letter-spacing: .5px;
+      font-weight: 600;
+      text-shadow: 0 1px #232526;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .option {
+      background: linear-gradient(90deg, #22293b, #2bc0e4);
+      color: #fff;
+      border-radius: 12px;
+      padding: 13px 17px 13px 30px;
+      border-left: 8px solid #0093b4;
+      font-size: 1.07rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px #00deff33;
+      transition: background 0.18s, color 0.18s, border 0.2s;
+      user-select: none;
+      min-height: 27px;
+      outline: none;
+      position: relative;
+    }
+    .option input[type="checkbox"],
+    .option input[type="radio"] {
+      position: absolute;
+      left: 7px;
+      top: 18px;
+      accent-color: #46e891;
+      transform: scale(1.11);
+      cursor: pointer;
+    }
+    .option.selected {
+      background: #00e7c3;
+      color: #263238;
+      font-weight: 600;
+      border-left: 8px solid #ffd700;
+    }
+    .option.correct {
+      background: #6fff8f;
+      color: #27693a;
+      border-left: 8px solid #6fff8f;
+    }
+    .option.incorrect {
+      background: #ff3462;
+      color: #fff;
+      border-left: 8px solid #ff3462;
+    }
+    .navigation {
+      margin-top: 22px;
+      display: flex;
+      gap: 17px;
+      justify-content: flex-end;
+      align-items: center;
+    }
+    button {
+      font-size: 1.04rem;
+      border-radius: 0.7em;
+      padding: 8px 25px;
+      border: none;
+      background: #00bcd4;
+      color: #263238;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 2px 4px 8px #2335;
+      transition: background 0.2s, color 0.2s;
+    }
+    button:active, button:focus { background: #ffeb3b; color: #222; outline: 2px solid #fff17688;}
+    button[disabled] {
+      background: #6ee9fd77;
+      color: #d1cfcf;
+      cursor: not-allowed;
+      box-shadow: none;
+      border: 1px solid #b7eaf5;
+    }
+    .progress {
+      width: 100%;
+      height: 7px;
+      border-radius: 5px;
+      margin-bottom: 23px;
+      background: #eee3;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg,#00e7c3,#ffd700 83%);
+      width: 0;
+      border-radius: 5px;
+      transition: width 0.33s;
+    }
+    .score-box {
+      text-align: center;
+      font-size: 1.3rem;
+      color: #46e891;
+      margin: 9px 0 10px 0;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+    }
+    .result-breakdown {
+      margin-top: 14px;
+      color: #fff;
+      font-size: 1.05rem;
+      background: #182c33dd;
+      border-radius: 10px;
+      padding: 17px 13px;
+      box-shadow: 0 8px 28px #00e7c444;
+    }
+    .question-title {
+      font-size: 1.05rem;
+      font-weight: 500;
+      margin-bottom: 5px;
+      color: #ffd700;
+    }
+    .credits {
+      margin-top: 25px;
+      font-size: 0.97rem;
+      color: #89e0f5cc;
+      letter-spacing: 1px;
+      text-align: center;
+      opacity: 0.91;
+    }
+    @media (max-width: 480px) {
+      .container { padding: 11px 2vw 16px 2vw; max-width: 98vw; }
+      .question-box { font-size: 1.07rem; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Quiz Game App</h1>
+  <div class="container" id="quiz_container">
+    <!-- Quiz content appears here -->
+  </div>
+  <div class="credits">
+    &copy; 2025 SkillCraft Technology | Interactive Quiz Game by Internship Student
+  </div>
+  <script>
+    // Sample Quiz Data
+    const quizQuestions = [
+      {
+        type: 'single', // single choice (radio)
+        question: "Which language is used for web apps?",
+        options: ["Python", "JavaScript", "C++", "TypeScript"],
+        answer: [1] // 0-based index
+      },
+      {
+        type: 'multi', // multiple choice (checkbox)
+        question: "Select all programming languages:",
+        options: ["HTML", "C#", "Python", "CSS"],
+        answer: [1,2]
+      },
+      {
+        type: 'single',
+        question: "What does CPU stand for?",
+        options: ["Computer Personal Unit", "Central Processor Unit", "Central Processing Unit", "Central Performance Utility"],
+        answer: [2]
+      },
+      {
+        type: 'multi',
+        question: "Which of these are markup languages?",
+        options: ["SQL", "HTML", "XML", "JavaScript"],
+        answer: [1,2]
+      },
+      {
+        type: 'single',
+        question: "Who developed the theory of relativity?",
+        options: ["Isaac Newton", "Albert Einstein", "Nikola Tesla", "Stephen Hawking"],
+        answer: [1]
+      },
+      {
+        type: 'multi',
+        question: "Which are front-end frameworks?",
+        options: ["React", "Vue", "Node.js", "Angular"],
+        answer: [0,1,3]
+      }
+    ];
+
+    // State
+    let current = 0, score = 0, userAnswers = [];
+
+    function renderQuiz() {
+      const q = quizQuestions[current];
+      let html = '';
+      // Progress
+      html += `<div class="progress"><div class="progress-bar" style="width: ${(current/quizQuestions.length)*100}%"></div></div>`;
+
+      html += `<div class="question-box">${current+1}. ${q.question}</div>`;
+      html += `<form id="quiz_form" autocomplete="off"><div class="options">`;
+      q.options.forEach((opt, i) => {
+        const name = `option_${current}`;
+        const checked = userAnswers[current] ? userAnswers[current].includes(i) : '';
+        html += `
+          <label class="option${checked ? ' selected' : ''}">
+            <input type="${q.type === 'single' ? 'radio' : 'checkbox'}"
+                   name="${name}" value="${i}" ${checked ? 'checked' : ''} tabindex="0">
+            ${opt}
+          </label>`;
+      });
+      html += `</div></form>
+        <div class="navigation">
+          <button type="button" onclick="prevQ()" ${current === 0 ? 'disabled' : ''}>Prev</button>
+          <button type="button" onclick="nextQ()">Next</button>
+        </div>
+      `;
+      document.getElementById('quiz_container').innerHTML = html;
+      attachOptionHandlers();
+    }
+
+    function attachOptionHandlers() {
+      const q = quizQuestions[current];
+      document.querySelectorAll('.option').forEach((optLabel, idx) => {
+        optLabel.onclick = evt => {
+          const input = optLabel.querySelector('input');
+          if (q.type === 'single') {
+            // Deselect all
+            document.querySelectorAll('.option').forEach(l=>l.classList.remove('selected'));
+            userAnswers[current] = [parseInt(input.value)];
+            input.checked = true;
+          } else {
+            // Multi-select
+            if (!userAnswers[current]) userAnswers[current] = [];
+            const val = parseInt(input.value);
+            if (input.checked) {
+              // Deselect
+              input.checked = false;
+              optLabel.classList.remove('selected');
+              userAnswers[current] = userAnswers[current].filter(x=>x!==val);
+            } else {
+              input.checked = true;
+              optLabel.classList.add('selected');
+              userAnswers[current].push(val);
+            }
+            userAnswers[current].sort();
+          }
+          optLabel.classList.toggle('selected');
+        }
+      });
+    }
+
+    function prevQ() {
+      if (current > 0) { current--; renderQuiz(); }
+    }
+
+    function nextQ() {
+      // At last, show result
+      if (current < quizQuestions.length-1) {
+        current++; renderQuiz();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      calcScore();
+      let html = `<div class="progress"><div class="progress-bar" style="width: 100%"></div></div>`;
+      html += `<div class="score-box">Result: <span style="color:#ffd700; font-size:1.5em">${score} / ${quizQuestions.length}</span></div>`;
+      html += `<button onclick="replayQuiz()" style="margin-bottom:19px">Retry Quiz</button>`;
+      html += `<div class="result-breakdown">`;
+      quizQuestions.forEach((q, idx) => {
+        const userAns = userAnswers[idx] || [];
+        const correct = JSON.stringify(userAns.sort()) === JSON.stringify(q.answer.sort());
+        html += `
+          <div class="question-title">${idx+1}. ${q.question}</div>
+          <div>
+            Your Answer: 
+            ${userAns.length ? userAns.map(a=>`<span class="${q.answer.includes(a) ? 'correct':'incorrect'}">${q.options[a]}</span>`).join(', ') : '<span style="color:#ff3462">Not Answered</span>'}
+            <br>
+            <span style="color:#ffd700">Correct: ${q.answer.map(a=>q.options[a]).join(', ')}</span>
+          </div>
+        `;
+      });
+      html += `</div>`;
+      document.getElementById('quiz_container').innerHTML = html;
+    }
+
+    function calcScore() {
+      score = 0;
+      quizQuestions.forEach((q, idx) => {
+        const userAns = userAnswers[idx] ? [...userAnswers[idx]].sort() : [];
+        const correctAns = [...q.answer].sort();
+        if (JSON.stringify(userAns) === JSON.stringify(correctAns)) score++;
+      });
+    }
+
+    function replayQuiz() {
+      current = 0;
+      score = 0;
+      userAnswers = [];
+      renderQuiz();
+    }
+
+    // On load
+    renderQuiz();
+  </script>
+</body>
+</html>
